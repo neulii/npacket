@@ -157,6 +157,16 @@ int main(int argc, const char* argv[])
         return EXIT_FAILURE;
     }
 
+
+
+    if(pcap_setnonblock(handle, 1, errbuf) == -1)
+    {
+        
+        printf("Fehler: %s\n", errbuf);
+        cleanUp();
+        return EXIT_FAILURE;
+    }
+
     struct pcap_pkthdr *header;
 
     //EthernetFrame frame;
@@ -187,15 +197,15 @@ int main(int argc, const char* argv[])
     while(running)
     {
         EthernetFrame frame = {0};
-        timeout(1);
-        ch = getch();		
-        if(ch == 'q')
-        {
-            //break;
-            running = false;
-            cleanUp();
-            return(EXIT_SUCCESS);
-        }
+        // timeout(1);
+        // ch = getch();		
+        // if(ch == 'q')
+        // {
+        //     //break;
+        //     running = false;
+        //     cleanUp();
+        //     return(EXIT_SUCCESS);
+        // }
         // if(ch == KEY_UP)
         // {
         //     init_pair(1, COLOR_WHITE, COLOR_BLUE);
@@ -230,12 +240,13 @@ int main(int argc, const char* argv[])
 
         int result = pcap_next_ex(handle, &header, &buffer);
 
-        if(result!=1)
+        if(result==-1)
         {
             perror("Error when Reading Data...");
             cleanUp();
             return EXIT_FAILURE;
         }
+        
         //frame.size = recvfrom(sock_raw,buffer,sizeof(buffer), 0, NULL, NULL);
         frame.size = header->len;
         

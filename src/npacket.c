@@ -352,7 +352,8 @@ int main(int argc, const char* argv[])
         {
             startPrinting = frameCounter-showingItems;
         }
-         if(elapsedNs >= 20000000LL)
+        
+        if(elapsedNs >= 100000000LL)
         {
             
             
@@ -364,6 +365,7 @@ int main(int argc, const char* argv[])
             wrefresh(windowText);
             
             refresh();          // writes the windows
+            lastRefresh=now;
         }
     }   
     

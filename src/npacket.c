@@ -189,13 +189,22 @@ int main(int argc, const char* argv[])
 
     //get Time when capturing starts
     clock_gettime(CLOCK_REALTIME, &startCapturing);
-
     //counter
     
-    int ch;
+    //int ch;
+    
+    struct timespec lastRefresh;
+    struct timespec now;
 
+    clock_gettime(CLOCK_MONOTONIC, &lastRefresh);
+    
     while(running)
     {
+        clock_gettime(CLOCK_MONOTONIC, &now);
+
+        int64_t elapsedNs = ((int64_t)now.tv_sec - lastRefresh.tv_sec) * 1000000000LL + now.tv_nsec - lastRefresh.tv_nsec;
+
+       
         EthernetFrame frame = {0};
         // timeout(1);
         // ch = getch();		
@@ -246,6 +255,12 @@ int main(int argc, const char* argv[])
             cleanUp();
             return EXIT_FAILURE;
         }
+        //no packet
+        else if (result==0)
+        {
+            continue;
+        }
+        
         
         //frame.size = recvfrom(sock_raw,buffer,sizeof(buffer), 0, NULL, NULL);
         frame.size = header->len;
@@ -337,15 +352,19 @@ int main(int argc, const char* argv[])
         {
             startPrinting = frameCounter-showingItems;
         }
-
-        printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
-
-        box(windowFrame, 0,0);
-        
-        wrefresh(windowFrame);
-        wrefresh(windowText);
-        
-        refresh();          // writes the windows
+         if(elapsedNs >= 20000000LL)
+        {
+            
+            
+            printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
+            
+            box(windowFrame, 0,0);
+            
+            wrefresh(windowFrame);
+            wrefresh(windowText);
+            
+            refresh();          // writes the windows
+        }
     }   
     
     cleanUp();

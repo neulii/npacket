@@ -17,6 +17,7 @@ pcap_t *handle = NULL;
 char errbuf[PCAP_ERRBUF_SIZE];      //errorbuffer for pcap
 
 size_t frameArraySize = 100;
+
 EthernetFrame *capturedFrames = NULL;   //all Frames that are captured
 EthernetFrame *framesToDisplay = NULL;
 
@@ -96,7 +97,6 @@ int main(int argc, const char* argv[])
     }
     start_color();
 
-    //TODO Colorinitialising dont works now
     #define COLOR_ORANGE 10
 
     init_color(COLOR_ORANGE, 1000, 647, 0);
@@ -157,8 +157,6 @@ int main(int argc, const char* argv[])
         return EXIT_FAILURE;
     }
 
-
-
     if(pcap_setnonblock(handle, 1, errbuf) == -1)
     {
         
@@ -169,10 +167,6 @@ int main(int argc, const char* argv[])
 
     struct pcap_pkthdr *header;
 
-    //EthernetFrame frame;
-    //IPV4 ipv4;
-   
-    
     capturedFrames = malloc(sizeof(EthernetFrame) * frameArraySize);
     if(capturedFrames == NULL)
     {
@@ -185,11 +179,9 @@ int main(int argc, const char* argv[])
     //starting Time
     struct timespec startCapturing;     //time of Starting the capturing Loop
     struct timespec timeStampFrame;     //time of the Capturering
-    struct timespec deltaLoop;          //delta from loop to loop
 
     //get Time when capturing starts
     clock_gettime(CLOCK_REALTIME, &startCapturing);
-    //counter
     
     //int ch;
     
@@ -204,7 +196,6 @@ int main(int argc, const char* argv[])
 
         int64_t elapsedNs = ((int64_t)now.tv_sec - lastRefresh.tv_sec) * 1000000000LL + now.tv_nsec - lastRefresh.tv_nsec;
 
-       
         EthernetFrame frame = {0};
         // timeout(1);
         // ch = getch();		
@@ -261,7 +252,6 @@ int main(int argc, const char* argv[])
             continue;
         }
         
-        
         //frame.size = recvfrom(sock_raw,buffer,sizeof(buffer), 0, NULL, NULL);
         frame.size = header->len;
         
@@ -276,6 +266,7 @@ int main(int argc, const char* argv[])
         {
             continue;
         }
+
         //parsing ethernet data from buffer to Frame
         parseBufferToFrame(&frame, buffer);
 
@@ -355,8 +346,6 @@ int main(int argc, const char* argv[])
         
         if(elapsedNs >= 100000000LL)
         {
-            
-            
             printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
             
             box(windowFrame, 0,0);

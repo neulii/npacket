@@ -8,9 +8,17 @@
 
 #include "parsingPrinting.h"
 
+//Type for filtering cli
+typedef struct
+{
+    char* ip;
+    
+} Filters;
+
 bool pauseOutput = false;
 
 char selInterf[50];
+char parameterBuffer[20];
 
 pcap_if_t *alldevs = NULL;                 //all interfaces
 pcap_if_t *dev = NULL;                     //interface for working with
@@ -45,40 +53,59 @@ int main(int argc, const char* argv[])
     }
 
 /*
-
 TODO:
 
-npacket -if eno1 -srcip 10.0.10.1 -dstip 194.12.33.2
-npacket -if eno1 -srcmac c8:d9:d2:2b:54:57  
-npacket -if eno1 -ether 0x0800 
+npacket -i eno1 -srcip 10.0.10.1 -dstip 194.12.33.2
+npacket -i eno1 -srcmac c8:d9:d2:2b:54:57  
+npacket -i eno1 -ether 0x0800 
 npacket -i eth0 tcp
 
-
-
-
-
-
-
-
 */
-
-
-
+    //no parameters
+    //printf("%i\n", argc);
+    
+    if(argc==1)
+    {
+        printf("usage: npacket -i [interfacename] -src [src-ip] -dst [dst-ip]\n\n");
+        return EXIT_SUCCESS;
+    }
+    
     //check program parameters
     if(argc>1)
     {
-        //printf("%s\n", argv[1]);
-        if (strlen(argv[1]) >= sizeof selInterf)
-        {
-            printf("Argument too long!!");
-            cleanUp();
-            return EXIT_FAILURE;
-        }
-        else
-        {
-            strcpy(selInterf, argv[1]);
-        }
+        
         //printf("%s\n", selInterf);
+
+        for(size_t i = 1; i < argc; i++)
+        {
+            printf("%s\n", argv[i]);
+
+            //check parameters for length
+            if (strlen(argv[i]) >= sizeof parameterBuffer)
+            {
+                printf("Argument %i too long!!", i);
+                cleanUp();
+                return EXIT_FAILURE;
+            }
+            else
+            {
+                if(strcmp("-i", argv[i]) == 0)
+                {
+                    printf("interface");
+                }
+
+
+            }
+
+
+
+        }
+
+        return EXIT_SUCCESS;
+
+
+
+
     }
 
     else            //when no cli parameters list all interfaces

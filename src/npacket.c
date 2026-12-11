@@ -11,13 +11,17 @@
 //Type for filtering cli
 typedef struct
 {
-    char* ip;
+    uint8_t srcip[4];
+    uint8_t dstip[4];
+    
     
 } Filters;
 
 bool pauseOutput = false;
 
 char selInterf[50];
+char srcip[20];
+
 char parameterBuffer[20];
 
 pcap_if_t *alldevs = NULL;                 //all interfaces
@@ -40,8 +44,8 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
 void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDisplay);
 void togglePause(void);
 int initNcurses(void);
-
 void cleanUp(void);
+void textToIP(char* textIP, uint8_t* srcip);
 
 int main(int argc, const char* argv[])
 {
@@ -61,59 +65,15 @@ npacket -i eno1 -ether 0x0800
 npacket -i eth0 tcp
 
 */
-    //no parameters
-    //printf("%i\n", argc);
+    Filters cliFilters;
     
+    //TODO parameters dynamically in Array...
     if(argc==1)
     {
         printf("usage: npacket -i [interfacename] -src [src-ip] -dst [dst-ip]\n\n");
-        return EXIT_SUCCESS;
-    }
-    
-    //check program parameters
-    if(argc>1)
-    {
-        
-        //printf("%s\n", selInterf);
 
-        for(size_t i = 1; i < argc; i++)
+        for (dev = alldevs; dev != NULL; dev = dev->next)
         {
-            printf("%s\n", argv[i]);
-
-            //check parameters for length
-            if (strlen(argv[i]) >= sizeof parameterBuffer)
-            {
-                printf("Argument %i too long!!", i);
-                cleanUp();
-                return EXIT_FAILURE;
-            }
-            else
-            {
-                if(strcmp("-i", argv[i]) == 0)
-                {
-                    printf("interface");
-                }
-
-
-            }
-
-
-
-        }
-
-        return EXIT_SUCCESS;
-
-
-
-
-    }
-
-    else            //when no cli parameters list all interfaces
-
-    {
-      printf("usage: npacket [interfacename]\n");
-      for (dev = alldevs; dev != NULL; dev = dev->next)
-      {
            printf("%s  //  ", dev->name);
 
             if (dev->description != NULL)
@@ -125,15 +85,77 @@ npacket -i eth0 tcp
                 printf("\n");
             }
         }
-        //TEMP FOR DEVELOPING
-        if(alldevs == NULL)
-        {
-            cleanUp();
-            return EXIT_FAILURE;
-        }
-        strcpy(selInterf, alldevs[0].name);
+        // //TEMP FOR DEVELOPING
+        // if(alldevs == NULL)
+        // {
+        //     cleanUp();
+        //     return EXIT_FAILURE;
+        // }
+       
         //return 0;
+
+        return EXIT_FAILURE;
     }
+    
+    //check program parameters
+    if(argc>1)
+    {
+        
+        //check paramters if too long
+        for(size_t i = 1; i < (size_t)argc; i++)
+        {
+            //printf("%s\n", argv[i]);
+
+            //check parameters for length
+            if (strlen(argv[i]) >= sizeof parameterBuffer)
+            {
+                printf("Argument %lu too long!!", i);
+                
+                cleanUp();
+
+                return EXIT_FAILURE;
+            }
+        }
+        
+        //check parameters
+        for(size_t i = 1; i < (size_t)argc; i++)
+        {
+            //printf("%s\n", argv[j]);
+            //process interface
+            if(strcmp("-i", argv[i]) == 0)
+            {
+                printf("interface: %s\n", argv[i+1]);
+                
+                strcpy(selInterf, argv[i+1]);
+
+                i++;    //next parameter is the interface in text
+            }
+            //process srcip parameter
+            else if (strcmp("-srcip", argv[i]) == 0)
+            {
+                printf("srcip: %s\n", argv[i+1]);
+                i++;    //next parameter is the srcip in text
+                strcpy(srcip, argv[i+1]);
+                textToIP(srcip,cliFilters.srcip);
+
+            }
+            
+            //if no parameter dont matches
+            else
+            {
+                printf("parameter not found...\n");
+                printf("usage: npacket -i [interfacename] -src [src-ip] -dst [dst-ip]\n\n");
+
+                cleanUp();
+                
+                return EXIT_FAILURE;
+            }
+        }
+
+        
+    }
+
+
 
     if(initNcurses() == -1)
     {
@@ -146,13 +168,14 @@ npacket -i eth0 tcp
     const unsigned char *buffer;    //buffer for getting data from NIC
 
     //create pcap handle
-    handle = pcap_open_live(    selInterf, // interfaceName
+    handle = pcap_open_live(
+        selInterf, // interfaceName
         65535, // bufferSize
         1,     // promiscouse Mode=1
         1,  // timeout
         errbuf
     );
-
+    
     if (handle == NULL)
     {
         printf("Fehler: %s\n", errbuf);
@@ -552,5 +575,14 @@ int initNcurses(void)
     
     keypad(stdscr, TRUE);           //for special keys
     nodelay(stdscr,true);
+    
+    return EXIT_SUCCESS;
+}
+
+void textToIP(char* textIP, uint8_t* srcip)
+{
+    printf("%s\n", textIP);
+    //char* octett = strtok(textIP,",");
+    //printf("%s\n", octett);
 
 }

@@ -6,7 +6,7 @@
     "cmake.debugConfig": {
         "MIMode": "gdb",
         "miDebuggerPath": "/usr/local/bin/gdb-root",
-        "externalConsole": false
-        //"args": ["eno1"]
+        "externalConsole": false,
+        "args": ["-i", "eno1", "-srcip","10.0.10.1"]
     },
 }

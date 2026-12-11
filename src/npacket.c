@@ -9,6 +9,7 @@
 #include "parsingPrinting.h"
 
 bool keyboardInput = false;
+bool pauseOutput = false;
 
 char selInterf[50];
 
@@ -30,6 +31,7 @@ long frameCounter = 0;
 
 void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end);
 void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDisplay);
+void togglePause(void);
 
 void cleanUp(void);
 
@@ -222,6 +224,11 @@ int main(int argc, const char* argv[])
             //  if no input -> no action
             // }
            
+            if(ch == 'p')
+            {
+               togglePause();
+            }
+
             if(ch == KEY_UP)
             {
                 init_pair(1, COLOR_WHITE, COLOR_BLUE);
@@ -359,18 +366,22 @@ int main(int argc, const char* argv[])
         {
             startPrinting = frameCounter-showingItems;
         }
-
+        
         if(elapsedNs >= refreshingIntervall)
         {
-            printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
+            if(!pauseOutput)
+            {
 
-            box(windowFrame, 0,0);
-
-            wrefresh(windowFrame);
-            wrefresh(windowText);
-
-            refresh();          // writes the windows
-            lastRefresh=now;
+                printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
+                
+                box(windowFrame, 0,0);
+                
+                wrefresh(windowFrame);
+                wrefresh(windowText);
+                
+                refresh();          // writes the windows
+                lastRefresh=now;
+            }
         }
     }
 
@@ -487,4 +498,12 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
 void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDisplay)
 {
 
+}
+
+void togglePause()
+{
+    if(pauseOutput)
+        pauseOutput = false;
+    else
+        pauseOutput = true;
 }

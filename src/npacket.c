@@ -44,6 +44,26 @@ int main(int argc, const char* argv[])
         return 1;
     }
 
+/*
+
+TODO:
+
+npacket -if eno1 -srcip 10.0.10.1 -dstip 194.12.33.2
+npacket -if eno1 -srcmac c8:d9:d2:2b:54:57  
+npacket -if eno1 -ether 0x0800 
+npacket -i eth0 tcp
+
+
+
+
+
+
+
+
+*/
+
+
+
     //check program parameters
     if(argc>1)
     {

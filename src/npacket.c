@@ -8,7 +8,6 @@
 
 #include "parsingPrinting.h"
 
-bool keyboardInput = false;
 bool pauseOutput = false;
 
 char selInterf[50];
@@ -60,14 +59,6 @@ int main(int argc, const char* argv[])
             strcpy(selInterf, argv[1]);
         }
         //printf("%s\n", selInterf);
-        if(argc>=3)
-        {
-          //parameter for testing without keyboard input
-          if(argv[2] != NULL)
-          {
-            keyboardInput = atoi(argv[2]);
-          }
-        }
     }
 
     else            //when no cli parameters list all interfaces
@@ -165,35 +156,33 @@ int main(int argc, const char* argv[])
 
         EthernetFrame frame = {0};
 
-        if(keyboardInput)
+        ch = getch();
+        if(ch == 'q')
         {
-            ch = getch();
-            if(ch == 'q')
-            {
-                //break;
-                running = false;
-                cleanUp();
-                return(EXIT_SUCCESS);
-            }
-            // if(ch == ERR)
-            // {
-            //  if no input -> no action
-            // }
-           
-            if(ch == 'p')
-            {
-               togglePause();
-            }
-
-            if(ch == KEY_UP)
-            {
-                init_pair(1, COLOR_WHITE, COLOR_BLUE);
-            }
-            if(ch == KEY_DOWN)
-            {
-                init_pair(1, COLOR_WHITE, COLOR_YELLOW);
-            } 
+            //break;
+            running = false;
+            cleanUp();
+            return(EXIT_SUCCESS);
         }
+        // if(ch == ERR)
+        // {
+        //  if no input -> no action
+        // }
+        
+        if(ch == 'p')
+        {
+            togglePause();
+        }
+
+        if(ch == KEY_UP)
+        {
+            init_pair(1, COLOR_WHITE, COLOR_BLUE);
+        }
+        if(ch == KEY_DOWN)
+        {
+            init_pair(1, COLOR_WHITE, COLOR_YELLOW);
+        } 
+    
         //check array for saving frames if size is large enough
         size_t arrayFrameBuffer = 10;
         size_t sizeNewMemory = 100;

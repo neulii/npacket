@@ -8,9 +8,11 @@
 
 #include "parsingPrinting.h"
 
+bool keyboardInput = false;
+
 char selInterf[50];
 
-pcap_if_t *alldevs = NULL;                 //all interfaces 
+pcap_if_t *alldevs = NULL;                 //all interfaces
 pcap_if_t *dev = NULL;                     //interface for working with
 pcap_t *handle = NULL;
 
@@ -33,12 +35,12 @@ void cleanUp(void);
 
 int main(int argc, const char* argv[])
 {
-    
+
     //when interface detection fails
     if (pcap_findalldevs(&alldevs, errbuf) != 0) {
         printf("%s\n", errbuf);
         return 1;
-    }   
+    }
 
     //check program parameters
     if(argc>1)
@@ -53,24 +55,31 @@ int main(int argc, const char* argv[])
         else
         {
             strcpy(selInterf, argv[1]);
-
         }
         //printf("%s\n", selInterf);
-        
-    }
-    else            //when no cli parameters list all interfaces
-    
-    {
-        printf("usage: npacket [interfacename]\n");
-        for (dev = alldevs; dev != NULL; dev = dev->next) 
+        if(argc>=3)
         {
-            printf("%s  //  ", dev->name);
+          //parameter for testing without keyboard input
+          if(argv[2] != NULL)
+          {
+            keyboardInput = atoi(argv[2]);
+          }
+        }
+    }
 
-            if (dev->description != NULL) 
+    else            //when no cli parameters list all interfaces
+
+    {
+      printf("usage: npacket [interfacename]\n");
+      for (dev = alldevs; dev != NULL; dev = dev->next)
+      {
+           printf("%s  //  ", dev->name);
+
+            if (dev->description != NULL)
             {
                 printf("%s\n", dev->description);
-            } 
-            else 
+            }
+            else
             {
                 printf("\n");
             }
@@ -84,7 +93,7 @@ int main(int argc, const char* argv[])
         strcpy(selInterf, alldevs[0].name);
         //return 0;
     }
-    
+
     initscr();
     noecho();
     curs_set(0);
@@ -110,7 +119,7 @@ int main(int argc, const char* argv[])
     init_pair(7, COLOR_WHITE, COLOR_CYAN);
     init_pair(8, COLOR_WHITE, COLOR_ORANGE);
     //init_pair(8, COLOR_WHITE,3);
-    
+
     int terminalX = COLS;
     int terminalY = LINES;
 
@@ -120,10 +129,8 @@ int main(int argc, const char* argv[])
     int height = terminalY-5;
     //int height = 20; //test height
 
-    int cursorLine = 0;
-
     windowFrame = newwin(height, width, windowY, windowX);
-    if (windowFrame == NULL) 
+    if (windowFrame == NULL)
     {
         cleanUp();
         return EXIT_FAILURE;
@@ -149,7 +156,7 @@ int main(int argc, const char* argv[])
         1,  // timeout
         errbuf
     );
-  
+
     if (handle == NULL)
     {
         printf("Fehler: %s\n", errbuf);
@@ -159,7 +166,6 @@ int main(int argc, const char* argv[])
 
     if(pcap_setnonblock(handle, 1, errbuf) == -1)
     {
-        
         printf("Fehler: %s\n", errbuf);
         cleanUp();
         return EXIT_FAILURE;
@@ -173,48 +179,58 @@ int main(int argc, const char* argv[])
         cleanUp();
         return EXIT_FAILURE;
     }
- 
+
     bool running = true;
-    
+
     //starting Time
     struct timespec startCapturing;     //time of Starting the capturing Loop
     struct timespec timeStampFrame;     //time of the Capturering
 
     //get Time when capturing starts
     clock_gettime(CLOCK_REALTIME, &startCapturing);
-    
-    //int ch;
-    
+
+    int ch = 0;
+
     struct timespec lastRefresh;
     struct timespec now;
 
+    //refreshing in nanoseconds
+    long long refreshingIntervall = 10000000;
+
     clock_gettime(CLOCK_MONOTONIC, &lastRefresh);
-    
+    nodelay(stdscr,true);
+
     while(running)
     {
         clock_gettime(CLOCK_MONOTONIC, &now);
-
         int64_t elapsedNs = ((int64_t)now.tv_sec - lastRefresh.tv_sec) * 1000000000LL + now.tv_nsec - lastRefresh.tv_nsec;
 
         EthernetFrame frame = {0};
-        // timeout(1);
-        // ch = getch();		
-        // if(ch == 'q')
-        // {
-        //     //break;
-        //     running = false;
-        //     cleanUp();
-        //     return(EXIT_SUCCESS);
-        // }
-        // if(ch == KEY_UP)
-        // {
-        //     init_pair(1, COLOR_WHITE, COLOR_BLUE);
-        // }
-        // if(ch == KEY_DOWN)
-        // {
-        //    init_pair(1, COLOR_WHITE, COLOR_YELLOW);
-        // }
-        
+
+        if(keyboardInput)
+        {
+            ch = getch();
+            if(ch == 'q')
+            {
+                //break;
+                running = false;
+                cleanUp();
+                return(EXIT_SUCCESS);
+            }
+            // if(ch == ERR)
+            // {
+            //  if no input -> no action
+            // }
+           
+            if(ch == KEY_UP)
+            {
+                init_pair(1, COLOR_WHITE, COLOR_BLUE);
+            }
+            if(ch == KEY_DOWN)
+            {
+                init_pair(1, COLOR_WHITE, COLOR_YELLOW);
+            } 
+        }
         //check array for saving frames if size is large enough
         size_t arrayFrameBuffer = 10;
         size_t sizeNewMemory = 100;
@@ -224,7 +240,7 @@ int main(int argc, const char* argv[])
             EthernetFrame *temp = realloc(capturedFrames, sizeof(capturedFrames[0]) * (frameArraySize + sizeNewMemory));
 
             if(temp==NULL)
-            { 
+            {
                 printf("Error when allocating new Memory for frames...");
                 //free(capturedFrames);
                 cleanUp();
@@ -235,7 +251,7 @@ int main(int argc, const char* argv[])
                 capturedFrames = temp;
                 frameArraySize = frameArraySize + sizeNewMemory;
             }
-            
+
         }
 
         int result = pcap_next_ex(handle, &header, &buffer);
@@ -251,18 +267,18 @@ int main(int argc, const char* argv[])
         {
             continue;
         }
-        
+
         //frame.size = recvfrom(sock_raw,buffer,sizeof(buffer), 0, NULL, NULL);
         frame.size = header->len;
-        
+
         //save timestamp
         clock_gettime(CLOCK_REALTIME, &timeStampFrame);
-        
+
         frame.timestamp.tv_sec = timeStampFrame.tv_sec - startCapturing.tv_sec;
         frame.timestamp.tv_nsec = timeStampFrame.tv_nsec - startCapturing.tv_nsec;
 
         //check if buffer is long enough
-        if (header->caplen < 14) 
+        if (header->caplen < 14)
         {
             continue;
         }
@@ -271,7 +287,7 @@ int main(int argc, const char* argv[])
         parseBufferToFrame(&frame, buffer);
 
         frame.frameNr = frameCounter;
-        
+
         //converts 2 bytes in one datatype for comparing in switch
         int16_t etherType = ((uint16_t)frame.type[0] << 8) | frame.type[1];
 
@@ -299,37 +315,37 @@ int main(int argc, const char* argv[])
                 parseBufferToPacket(packet, buffer);
 
                 break;
-            
+
             //if ARP Protocol 0x0806
             case TYPE_ARP:
                 //create frame for access (because its from a void pointer)
-                //just code ... isnt implemented 
+                //just code ... isnt implemented
                 //ARP *ARPpacket= frame.nextLayer;
-                
+
                 //IPV4 Protocol - Type
                 //memcpy(&packet->protocol[0], &buffer[posIPV4 + IP_PROT_OFFSET], sizeof (packet->protocol[0]) * IP_PROT_LENGTH);
-                
+
                 // -> here print the specific part
-                
+
                 //printOutputLine(&frame);
                 break;
             default:
                 break;
         }
-        
+
         capturedFrames[frameCounter] = frame;
         frameCounter++;
-       
-        //wprintw(windowText, "\n"); 
+
+        //wprintw(windowText, "\n");
 
         //int x = getcurx(windowText);
         //int y = getcury(windowText);
 
         //mvwchgat(windowText, cursorLine, 0, width, A_NORMAL, 2, NULL);
         //mvwchgat(windowText, cursorLine, 0, width, A_NORMAL, 1, NULL);
-        
+
         //wmove(windowText,y,0);
-       
+
         //print the last frames
         unsigned int showingItems = 50;
 
@@ -343,39 +359,39 @@ int main(int argc, const char* argv[])
         {
             startPrinting = frameCounter-showingItems;
         }
-        
-        if(elapsedNs >= 100000000LL)
+
+        if(elapsedNs >= refreshingIntervall)
         {
             printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
-            
+
             box(windowFrame, 0,0);
-            
+
             wrefresh(windowFrame);
             wrefresh(windowText);
-            
+
             refresh();          // writes the windows
             lastRefresh=now;
         }
-    }   
-    
+    }
+
     cleanUp();
-    
+
     return 0;
 }
 
-void cleanUp()
+void cleanUp(void)
 {
     if(handle != NULL)
     {
         pcap_close(handle);
     }
     pcap_freealldevs(alldevs);
-    
+
     for(long i = 0; i < frameCounter; i++)
     {
         free(capturedFrames[i].nextLayer);
     }
-    
+
     free(capturedFrames);
 
     delwin(windowText);
@@ -391,7 +407,7 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
     for(size_t i = start; i < end; i++)
     {
         int16_t etherType = ((uint16_t)frames[i].type[0] << 8) | frames[i].type[1];
-        
+
         char *outputEthernet = buildEthernetOutput(&frames[i]);
         if(outputEthernet == NULL)
         {
@@ -403,9 +419,9 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
         switch (etherType)
         {
             case 0x0800:
-            
+
                 IPV4 *packet = frames[i].nextLayer;
-                
+
                 switch (*packet->protocol)
                 {
                     case IPV4_TCP:
@@ -417,7 +433,7 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
                         }
                         //init_pair(1, COLOR_WHITE, COLOR_BLUE);
                         wattron(win,COLOR_PAIR(2));
-                        wprintw(win, "%s || TCP || %s\n",outputEthernet, outputIPv4); 
+                        wprintw(win, "%s || TCP || %s\n",outputEthernet, outputIPv4);
                         //wrefresh(win);
                         wattroff(win,COLOR_PAIR(1));
                         free(outputIPv4);
@@ -425,46 +441,46 @@ void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t star
                         break;
                     case IPV4_UDP:
                         wattron(win,COLOR_PAIR(3));
-                        wprintw(win, "%s || UDP\n", outputEthernet); 
+                        wprintw(win, "%s || UDP\n", outputEthernet);
                         wattroff(win,COLOR_PAIR(1));
                         break;
-                    
+
                     case IPV4_ICMP:
                         wattron(win,COLOR_PAIR(8));
-                        wprintw(win, "%s || ICMP\n", outputEthernet); 
+                        wprintw(win, "%s || ICMP\n", outputEthernet);
                         wattroff(win,COLOR_PAIR(1));
                         break;
-                    
+
                     default:
                         wattron(win,COLOR_PAIR(1));
-                        wprintw(win, "%s || IPV4 == not parsed yet ==\n", outputEthernet); 
+                        wprintw(win, "%s || IPV4 == not parsed yet ==\n", outputEthernet);
                         wattroff(win,COLOR_PAIR(1));
-                    
+
                         break;
                 }
-                   
+
                 break;
-            
+
             case TYPE_ARP:
                 wattron(win,COLOR_PAIR(4));
-                wprintw(win, "%s || ARP\n", outputEthernet); 
+                wprintw(win, "%s || ARP\n", outputEthernet);
                 wattroff(win,COLOR_PAIR(1));
-                
+
                 break;
-                
-            
+
+
             default:
                 wattron(win,COLOR_PAIR(5));
-                wprintw(win, "%s || ALL THE REST\n", outputEthernet); 
+                wprintw(win, "%s || ALL THE REST\n", outputEthernet);
                 wattroff(win,COLOR_PAIR(1));
 
             break;
         }
-        
+
         free(outputEthernet);
         //free(outputIPv4);
     }
-    
+
     return;
 }
 

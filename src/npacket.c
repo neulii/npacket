@@ -32,6 +32,7 @@ long frameCounter = 0;
 void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end);
 void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDisplay);
 void togglePause(void);
+int initNcurses(void);
 
 void cleanUp(void);
 
@@ -96,59 +97,14 @@ int main(int argc, const char* argv[])
         //return 0;
     }
 
-    initscr();
-    noecho();
-    curs_set(0);
-
-    if(has_colors() == FALSE)
+    if(initNcurses() == -1)
     {
-        printf("your Terminal does not support colors!!");
+
         cleanUp();
         return EXIT_FAILURE;
-    }
-    start_color();
 
-    #define COLOR_ORANGE 10
-
-    init_color(COLOR_ORANGE, 1000, 647, 0);
-
-    init_pair(1, COLOR_WHITE, COLOR_BLACK);
-    init_pair(2, COLOR_WHITE, COLOR_BLUE);
-    init_pair(3, COLOR_WHITE, COLOR_RED);
-    init_pair(4, COLOR_WHITE, COLOR_YELLOW);
-    init_pair(5, COLOR_WHITE, COLOR_GREEN);
-    init_pair(6, COLOR_WHITE, COLOR_MAGENTA);
-    init_pair(7, COLOR_WHITE, COLOR_CYAN);
-    init_pair(8, COLOR_WHITE, COLOR_ORANGE);
-    //init_pair(8, COLOR_WHITE,3);
-
-    int terminalX = COLS;
-    int terminalY = LINES;
-
-    int windowX = 2;
-    int windowY = 2;
-    int width = terminalX-4;
-    int height = terminalY-5;
-    //int height = 20; //test height
-
-    windowFrame = newwin(height, width, windowY, windowX);
-    if (windowFrame == NULL)
-    {
-        cleanUp();
-        return EXIT_FAILURE;
-    }
-
-    windowText = derwin(windowFrame, height - 2, width - 2, 1, 1);
-    if (windowText == NULL)
-    {
-        cleanUp();
-        return EXIT_FAILURE;
-    }
-
-    //scrollok(windowText, TRUE);
-
-    keypad(stdscr, TRUE);           //for special keys
-
+    };
+    
     const unsigned char *buffer;    //buffer for getting data from NIC
 
     //create pcap handle
@@ -182,25 +138,25 @@ int main(int argc, const char* argv[])
         return EXIT_FAILURE;
     }
 
-    bool running = true;
-
     //starting Time
     struct timespec startCapturing;     //time of Starting the capturing Loop
     struct timespec timeStampFrame;     //time of the Capturering
-
-    //get Time when capturing starts
-    clock_gettime(CLOCK_REALTIME, &startCapturing);
-
-    int ch = 0;
-
+    
+    //time for refreshing output
     struct timespec lastRefresh;
     struct timespec now;
-
+    
     //refreshing in nanoseconds
     long long refreshingIntervall = 10000000;
-
     clock_gettime(CLOCK_MONOTONIC, &lastRefresh);
-    nodelay(stdscr,true);
+    
+    int ch = 0;
+   
+    
+    bool running = true;
+    
+    //get Time when capturing starts
+    clock_gettime(CLOCK_REALTIME, &startCapturing);
 
     while(running)
     {
@@ -506,4 +462,59 @@ void togglePause()
         pauseOutput = false;
     else
         pauseOutput = true;
+}
+
+int initNcurses(void)
+{
+    initscr();
+    noecho();
+    curs_set(0);
+
+    if(has_colors() == FALSE)
+    {
+        printf("your Terminal does not support colors!!");
+        return EXIT_FAILURE;
+    }
+    start_color();
+
+    #define COLOR_ORANGE 10
+
+    init_color(COLOR_ORANGE, 1000, 647, 0);
+
+    init_pair(1, COLOR_WHITE, COLOR_BLACK);
+    init_pair(2, COLOR_WHITE, COLOR_BLUE);
+    init_pair(3, COLOR_WHITE, COLOR_RED);
+    init_pair(4, COLOR_WHITE, COLOR_YELLOW);
+    init_pair(5, COLOR_WHITE, COLOR_GREEN);
+    init_pair(6, COLOR_WHITE, COLOR_MAGENTA);
+    init_pair(7, COLOR_WHITE, COLOR_CYAN);
+    init_pair(8, COLOR_WHITE, COLOR_ORANGE);
+    //init_pair(8, COLOR_WHITE,3);
+
+    int terminalX = COLS;
+    int terminalY = LINES;
+
+    int windowX = 2;
+    int windowY = 2;
+    int width = terminalX-4;
+    int height = terminalY-5;
+    //int height = 20; //test height
+
+    windowFrame = newwin(height, width, windowY, windowX);
+    if (windowFrame == NULL)
+    {
+        cleanUp();
+        return EXIT_FAILURE;
+    }
+
+    windowText = derwin(windowFrame, height - 2, width - 2, 1, 1);
+    if (windowText == NULL)
+    {
+        cleanUp();
+        return EXIT_FAILURE;
+    }
+    
+    keypad(stdscr, TRUE);           //for special keys
+    nodelay(stdscr,true);
+
 }

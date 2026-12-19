@@ -55,6 +55,12 @@ Ohne Interface-Argument listet das Programm die gefundenen Netzwerkinterfaces au
 
 Mit **`q`** wird das Programm beendet.
 
-## Lizenz
+## License
 
-Dieses Projekt ist unter der **PolyForm Noncommercial License 1.0.0** lizenziert. Nichtkommerzielle Nutzung, Änderungen und Weitergabe sind im Rahmen der Lizenz erlaubt. Siehe [LICENSE](LICENSE).
+Copyright (c) 2024-2026 Neumüller Stefan.
+All rights reserved.
+
+This project is publicly available for viewing purposes only.
+Use of this software requires prior written permission.
+
+See [LICENSE](LICENSE) for details.

@@ -8,7 +8,7 @@ bool isNumber(char* text, size_t len)
 
     if(text == NULL)
     {
-        return EXIT_FAILURE;
+        return false;
     }
     //printf("text: %s\n", text);
 

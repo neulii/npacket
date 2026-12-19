@@ -609,7 +609,23 @@ int initNcurses(void)
 void textToIP(char* textIP, uint8_t* srcip)
 {
     printf("%s\n", textIP);
-    //char* octett = strtok(textIP,",");
-    //printf("%s\n", octett);
+    char* input = textIP;
+    char* token;
+    
+    int i = 0;
 
+    while( (token = strtok(input,".")) != NULL)
+    {
+        input = NULL;
+
+        int oct = atoi(token);
+        srcip[i] = oct;
+        
+        printf("%d\n", oct);
+        
+        if(i<3)
+            i++;
+       
+    }
+        
 }

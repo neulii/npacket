@@ -145,10 +145,25 @@ npacket -i eth0 tcp
             //process srcip parameter
             else if (strcmp("-srcip", argv[i]) == 0)
             {
+                //check if enough parameters
+                if(argc <= (int)(i+1))
+                {
+                    printf("No parameter for srcip!!\n");
+                    printf("usage: npacket -i [interfacename] -src [src-ip] -dst [dst-ip]\n\n");
+                    cleanUp();
+                
+                    return EXIT_FAILURE;
+                }
+
+
+
+
                 printf("srcip: %s\n", argv[i+1]);
-                i++;    //next parameter is the srcip in text
                 strcpy(srcip, argv[i+1]);
                 textToIP(srcip,cliFilters.srcip);
+                /*
+                */
+               i++;    //next parameter is the srcip in text
 
             }
             

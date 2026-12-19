@@ -43,7 +43,7 @@ WINDOW *windowText = NULL;
 
 long frameCounter = 0;
 
-void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end);
+void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end, Filters* cliFilters);
 void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDisplay);
 void togglePause(void);
 int initNcurses(void);
@@ -68,7 +68,7 @@ npacket -i eno1 -ether 0x0800
 npacket -i eth0 tcp
 
 */
-    Filters cliFilters;
+    Filters* cliFilters;
     
     //TODO parameters dynamically in Array...
     if(argc==1)
@@ -160,7 +160,7 @@ npacket -i eth0 tcp
 
                 printf("srcip: %s\n", argv[i+1]);
                 strcpy(srcip, argv[i+1]);
-                if(textToIP(srcip,cliFilters.srcip))
+                if(textToIP(srcip,cliFilters->srcip))
                 {
                     printf("Error by reading IP\n");     
                     cleanUp();
@@ -414,7 +414,7 @@ npacket -i eth0 tcp
             if(!pauseOutput)
             {
 
-                printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter);
+                printEthernetFramesToWindow(windowText, capturedFrames,startPrinting, frameCounter, cliFilters);
                 
                 box(windowFrame, 0,0);
                 
@@ -453,7 +453,7 @@ void cleanUp(void)
     endwin();
 }
 
-void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end)
+void printEthernetFramesToWindow(WINDOW *win, EthernetFrame* frames, size_t start, size_t end, Filters* cliFilters)
 {
     wmove(win,0,0); //beginning left top
 

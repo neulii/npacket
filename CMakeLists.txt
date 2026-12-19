@@ -7,6 +7,7 @@ find_package(Curses REQUIRED)
 set(SOURCES
     src/npacket.c
     src/parsingPrinting.c
+    src/utils.c
 )
 
 find_library(PCAP_LIBRARY

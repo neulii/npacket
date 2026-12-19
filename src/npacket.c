@@ -120,10 +120,22 @@ npacket -i eth0 tcp
         //check parameters
         for(size_t i = 1; i < (size_t)argc; i++)
         {
-            //printf("%s\n", argv[j]);
             //process interface
             if(strcmp("-i", argv[i]) == 0)
             {
+                //There must be enough arguments; otherwise, this will lead to errors.
+                //npacket -i   -> error 
+                
+                //check if enough parameters for i
+                if(argc <= (int)(i+1))
+                {
+                    printf("No parameter for interface!!\n");
+                    printf("usage: npacket -i [interfacename] -src [src-ip] -dst [dst-ip]\n\n");
+                    cleanUp();
+                
+                    return EXIT_FAILURE;
+                }
+                
                 printf("interface: %s\n", argv[i+1]);
                 
                 strcpy(selInterf, argv[i+1]);

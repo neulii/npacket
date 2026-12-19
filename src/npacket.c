@@ -45,7 +45,7 @@ void copyVisibleFramesToArray(EthernetFrame *captured, EthernetFrame *framesToDi
 void togglePause(void);
 int initNcurses(void);
 void cleanUp(void);
-void textToIP(char* textIP, uint8_t* srcip);
+int textToIP(char* textIP, uint8_t* srcip);
 
 int main(int argc, const char* argv[])
 {
@@ -160,10 +160,18 @@ npacket -i eth0 tcp
 
                 printf("srcip: %s\n", argv[i+1]);
                 strcpy(srcip, argv[i+1]);
-                textToIP(srcip,cliFilters.srcip);
-                /*
-                */
-               i++;    //next parameter is the srcip in text
+                if(textToIP(srcip,cliFilters.srcip))
+                {
+                    cleanUp();
+                    
+                    return EXIT_FAILURE;
+                }
+                else
+                {
+                    printf("alles gut");
+                }
+                i++;    //next parameter is the srcip in text
+            
 
             }
             
@@ -606,26 +614,50 @@ int initNcurses(void)
     return EXIT_SUCCESS;
 }
 
-void textToIP(char* textIP, uint8_t* srcip)
+int textToIP(char* textIP, uint8_t* srcip)
 {
-    printf("%s\n", textIP);
-    char* input = textIP;
-    char* token;
-    
-    int i = 0;
 
-    while( (token = strtok(input,".")) != NULL)
+    if(textIP != NULL)
     {
-        input = NULL;
-
-        int oct = atoi(token);
-        srcip[i] = oct;
+        //printf("%s\n", textIP);
+        char* input = textIP;
+        char* token;
         
-        printf("%d\n", oct);
+        int i = 0;
         
-        if(i<3)
+        while( (token = strtok(input,".")) != NULL)
+        {
+            input = NULL;
+            
+            int oct = atoi(token);
+            if(oct<0 || oct>255)
+            {
+                printf("ip address not allowed!\n");
+                return EXIT_FAILURE;
+            }
+            srcip[i] = oct;
+            
+            //printf("%d\n", oct);
+            
+            if(i<3)
             i++;
-       
+            
+        }
+
+        if(i==3)
+            return EXIT_SUCCESS;
+            
+        else
+        {
+
+            printf("ip address not allowed!\n");
+            return EXIT_FAILURE;
+        }
+
+    }
+    else
+    {
+        return EXIT_FAILURE;
     }
         
 }

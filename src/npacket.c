@@ -20,6 +20,8 @@ typedef struct
     
 } Filters;
 
+Filters* cliFilters;
+
 bool pauseOutput = false;
 
 char selInterf[50];
@@ -68,8 +70,8 @@ npacket -i eno1 -ether 0x0800
 npacket -i eth0 tcp
 
 */
-    Filters* cliFilters;
-    
+    cliFilters = malloc(sizeof(cliFilters));
+        
     //TODO parameters dynamically in Array...
     if(argc==1)
     {
@@ -446,6 +448,7 @@ void cleanUp(void)
     }
 
     free(capturedFrames);
+    free(cliFilters);
 
     delwin(windowText);
     delwin(windowFrame);

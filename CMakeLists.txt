@@ -38,7 +38,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${CURSES_LIBRARIES} ${PCAP_LIBRARY
 
 #####   test builds    #########
 
-add_executable(test
+add_executable(test EXCLUDE_FROM_ALL
     src/test.c
     src/utils.c
 )

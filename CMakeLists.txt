@@ -35,3 +35,16 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${CURSES_LIBRARIES} ${PCAP_LIBRARY})
+
+#####   test builds    #########
+
+add_executable(test
+    src/test.c
+    src/utils.c
+)
+
+target_compile_options(test PRIVATE
+    -Wall
+    -Wextra
+    -pedantic
+)

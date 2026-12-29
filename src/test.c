@@ -8,12 +8,10 @@
 int main(void)
 {
 
-    uint8_t *source[4];
+    uint8_t source[4];
 
-    char* ip = "10.0.10.100";
+    char ip[] = "10.0.10.100";
    
-    
-
     textToIP(ip,source);
 
     return EXIT_SUCCESS;
